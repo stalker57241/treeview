@@ -264,18 +264,18 @@ local function interact(window)
 	end
 end
 local function maptree(window)
-	unmap(window, vis.modes.NORMAL, "i")
-	unmap(window, vis.modes.NORMAL, "I")
-	unmap(window, vis.modes.NORMAL, "a")
-	unmap(window, vis.modes.NORMAL, "A")
-	unmap(window, vis.modes.NORMAL, "O")
-	unmap(window, vis.modes.NORMAL, "o")
-	unmap(window, vis.modes.NORMAL, "R")
-	unmap(window, vis.modes.NORMAL, "s")
-	unmap(window, vis.modes.NORMAL, "S")
-	unmap(window, vis.modes.NORMAL, "c")
-    unmap(window, vis.modes.NORMAL, "C")
-	unmap(window, vis.modes.NORMAL, "r")
+	-- The tree is a viewer, not a text buffer. In particular, block every
+	-- operator that can delete, change, paste, undo or repeat an edit; d also
+	-- prevents dd, and v/V prevent reaching Visual mode where x would delete.
+	local disabled_keys = {
+		"i", "I", "a", "A", "O", "o", "R", "s", "S", "c", "C", "r",
+		"x", "X", "D", "Y", "d", "y", "p", "P", ".", "@", "q",
+		"J", "gJ", "u", "<C-r>", "v", "V", "<", ">", "=",
+		"\"", "'", "~", "g~", "gu", "gU", "ZQ", "ZZ"
+	}
+	for _, key in ipairs(disabled_keys) do
+		unmap(window, vis.modes.NORMAL, key)
+	end
 	window:map(vis.modes.NORMAL, "<KPEnter>", function()
 		make_root(window)
 		window:draw()
